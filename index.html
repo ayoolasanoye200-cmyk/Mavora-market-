@@ -125,7 +125,7 @@ alert('Product search will work when the marketplace is connected to Supabase.')
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 
-</script>
+
   <script>
 const SUPABASE_URL = "https://qkcghoocvieyztbmllvf.supabase.com";
 const SUPABASE_KEY = "sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs";
@@ -136,6 +136,9 @@ const supabaseClient = window.supabase.createClient(
 );
 
 console.log("Mavora Market Supabase connection initialized");
+
+</body>
+</html>
 
 <script>
 async function loadMavoraProducts() {
@@ -193,51 +196,6 @@ async function loadMavoraProducts() {
     stock.textContent = "Stock: " + product.stock;
 
     card.append(image, name, price, stock);
-    productList.appendChild(card);
-  });
-}
-
-loadMavoraProducts();
-
-    
-<script>
-async function loadMavoraProducts() {
-  const productList = document.getElementById("productList");
-
-  const { data, error } = await supabaseClient
-    .from("products")
-    .select("id, name, description, price, image_url, stock")
-    .eq("status", "active")
-    .order("created_at", { ascending: false });
-
-  if (error) {
-    console.error("Product loading error:", error.message);
-    productList.textContent = "Products could not load.";
-    return;
-  }
-
-  if (!data || data.length === 0) {
-    productList.textContent = "No products available yet.";
-    return;
-  }
-
-  productList.innerHTML = "";
-
-  data.forEach(product => {
-    const card = document.createElement("div");
-    card.className = "product";
-
-    const name = document.createElement("h3");
-    name.textContent = product.name;
-
-    const price = document.createElement("p");
-    price.className = "price";
-    price.textContent = "₦" + Number(product.price).toLocaleString("en-NG");
-
-    const description = document.createElement("p");
-    description.textContent = product.description || "";
-
-    card.append(name, price, description);
     productList.appendChild(card);
   });
 }
