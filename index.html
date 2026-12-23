@@ -1,0 +1,126 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mavora Market | Shop Everything</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#f5f6fa;color:#172033}
+header{background:#101b35;color:white;padding:18px 5%;display:flex;justify-content:space-between;align-items:center;gap:15px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:bold;color:#f5b942}
+nav a{color:white;text-decoration:none;margin-left:15px;font-size:14px}
+.hero{background:#14264b;color:white;padding:55px 7%;text-align:center}
+.hero h1{font-size:34px;margin-bottom:12px}
+.hero p{margin-bottom:22px;color:#dce3f3}
+.search{display:flex;max-width:550px;margin:auto}
+.search input{flex:1;padding:14px;border:0;border-radius:7px 0 0 7px;min-width:0}
+.search button{background:#f5b942;border:0;padding:14px;border-radius:0 7px 7px 0;font-weight:bold}
+section{padding:30px 5%}
+h2{margin-bottom:20px}
+.categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px}
+.category{background:white;padding:20px 10px;text-align:center;border-radius:10px;font-weight:bold;box-shadow:0 2px 8px #0000000b}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:16px}
+.product{background:white;border-radius:10px;padding:15px;box-shadow:0 2px 8px #0000000b}
+.product .image{height:115px;background:#edf0f6;border-radius:8px;display:grid;place-items:center;font-size:45px;margin-bottom:12px}
+.product h3{font-size:16px;margin-bottom:8px}
+.price{font-weight:bold;color:#14264b;margin-bottom:12px}
+.product button,.sell button{background:#14264b;color:white;border:0;padding:11px;border-radius:6px;width:100%;font-weight:bold}
+.sell{background:#fff3d8;border-radius:12px;padding:28px;text-align:center}
+.sell p{margin:12px 0 18px}
+.sell button{max-width:220px;background:#14264b}
+footer{background:#101b35;color:white;text-align:center;padding:28px;margin-top:25px}
+footer p{margin:8px}
+@media(max-width:500px){.hero h1{font-size:27px}nav a{margin-left:8px}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">MAVORA MARKET</div>
+<nav>
+<a href="#home">Home</a>
+<a href="#categories">Categories</a>
+<a href="#products">Products</a>
+<a href="#sell">Sell</a>
+</nav>
+</header>
+
+<div class="hero" id="home">
+<h1>Everything You Need, In One Market</h1>
+<p>Discover great products from sellers across Nigeria.</p>
+<div class="search">
+<input id="searchInput" placeholder="Search for products...">
+<button onclick="searchProducts()">Search</button>
+</div>
+</div>
+
+<section id="categories">
+<h2>Shop by Category</h2>
+<div class="categories">
+<div class="category">📱<p>Phones</p></div>
+<div class="category">💻<p>Electronics</p></div>
+<div class="category">👕<p>Fashion</p></div>
+<div class="category">🏠<p>Homes</p></div>
+<div class="category">🚗<p>Vehicles</p></div>
+<div class="category">🛋️<p>Furniture</p></div>
+<div class="category">💄<p>Beauty</p></div>
+<div class="category">🍲<p>Food</p></div>
+</div>
+</section>
+
+<section id="products">
+<h2>Explore Products</h2>
+<div class="products" id="productList">
+<div class="product">
+<div class="image">📱</div>
+<h3>Smartphones</h3>
+<p class="price">Browse phone deals</p>
+<button onclick="alert('Product listings will appear here when connected to Supabase.')">Explore</button>
+</div>
+<div class="product">
+<div class="image">💻</div>
+<h3>Laptops</h3>
+<p class="price">Explore electronics</p>
+<button onclick="alert('Product listings will appear here when connected to Supabase.')">Explore</button>
+</div>
+<div class="product">
+<div class="image">👟</div>
+<h3>Fashion & Shoes</h3>
+<p class="price">Discover new styles</p>
+<button onclick="alert('Product listings will appear here when connected to Supabase.')">Explore</button>
+</div>
+<div class="product">
+<div class="image">🏠</div>
+<h3>Homes & Properties</h3>
+<p class="price">Explore properties</p>
+<button onclick="alert('Product listings will appear here when connected to Supabase.')">Explore</button>
+</div>
+</div>
+</section>
+
+<section id="sell">
+<div class="sell">
+<h2>Become a Mavora Seller</h2>
+<p>Register your business, list your products and reach more customers.</p>
+<p>One-time seller registration fee: ₦1,000</p>
+<button onclick="alert('Seller registration will be connected next.')">Become a Seller</button>
+</div>
+</section>
+
+<footer>
+<h2>MAVORA MARKET</h2>
+<p>Shop. Sell. Grow.</p>
+<p>© 2026 Mavora Market. All rights reserved.</p>
+</footer>
+
+<script>
+function searchProducts(){
+const query=document.getElementById('searchInput').value.trim();
+if(!query){alert('Enter a product to search.');return;}
+alert('Product search will work when the marketplace is connected to Supabase.');
+}
+</script>
+</body>
+</html>
