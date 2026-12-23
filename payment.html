@@ -1,1 +1,148 @@
 
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Seller Payment | Mavora Market</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6fa;
+      padding: 20px;
+      margin: 0;
+    }
+    .container {
+      max-width: 480px;
+      margin: 30px auto;
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 4px 18px #0001;
+    }
+    h2 { color: #14213d; }
+    .bank {
+      background: #eef3ff;
+      padding: 15px;
+      border-radius: 10px;
+      line-height: 1.8;
+      margin: 20px 0;
+    }
+    input, button {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 13px;
+      margin: 10px 0;
+      border-radius: 7px;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #14213d;
+      color: white;
+      border: none;
+      font-weight: bold;
+    }
+    #message { margin-top: 15px; }
+  </style>
+</head>
+<body>
+<div class="container">
+  <h2>Mavora Market Seller Payment</h2>
+  <p>Pay the one-time seller registration fee of:</p>
+  <h1>₦1,000</h1>
+
+  <div class="bank">
+    <strong>Bank transfer details</strong><br>
+    Account Name: Olasanoye Ayomide Gbolahan<br>
+    Account Number: 6991291123<br>
+    Bank: Moniepoint MFB
+  </div>
+
+  <p>After transferring, enter your details below.</p>
+
+  <form id="paymentForm">
+    <label>Transfer reference</label>
+    <input id="reference" required placeholder="Enter transfer reference">
+
+    <label>Upload payment receipt</label>
+    <input id="receipt" type="file"
+      accept="image/jpeg,image/png,application/pdf" required>
+
+    <button type="submit" id="submitBtn">Submit Payment</button>
+  </form>
+
+  <p id="message"></p>
+</div>
+
+<script>
+const SUPABASE_URL = "https://qkcghoocvieyztbmllvf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById("paymentForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("message");
+  const button = document.getElementById("submitBtn");
+  button.disabled = true;
+  message.textContent = "Submitting payment...";
+
+  try {
+    const { data: { user }, error: authError } = await db.auth.getUser();
+
+    if (authError || !user) {
+      throw new Error("Please sign in before submitting payment.");
+    }
+
+    const reference = document.getElementById("reference").value.trim();
+    const file = document.getElementById("receipt").files[0];
+
+    if (!file) throw new Error("Please select your payment receipt.");
+
+    if (file.size > 5 * 1024 * 1024) {
+      throw new Error("Receipt must be 5 MB or smaller.");
+    }
+
+    const allowed = ["image/jpeg", "image/png", "application/pdf"];
+    if (!allowed.includes(file.type)) {
+      throw new Error("Upload a JPG, PNG or PDF receipt.");
+    }
+
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const path = user.id + "/" + Date.now() + "_" + safeName;
+
+    const { error: uploadError } = await db.storage
+      .from("payment-receipts")
+      .upload(path, file, { contentType: file.type });
+
+    if (uploadError) throw uploadError;
+
+    const { error: insertError } = await db
+      .from("seller_membership_payments")
+      .insert({
+        seller_id: user.id,
+        amount: 1000,
+        currency: "NGN",
+        payment_method: "bank_transfer",
+        transfer_reference: reference,
+        receipt: path,
+        status: "pending"
+      });
+
+    if (insertError) throw insertError;
+
+    message.textContent = "Payment submitted successfully! Awaiting admin verification.";
+    document.getElementById("paymentForm").reset();
+
+  } catch (error) {
+    message.textContent = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
+
