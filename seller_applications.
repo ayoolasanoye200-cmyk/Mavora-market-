@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Become a Seller | Mavora Market</title>
+<style>
+body{font-family:Arial;background:#f4f4f4;padding:20px}
+.container{max-width:430px;margin:40px auto;background:white;padding:25px;border-radius:12px}
+input,button{width:100%;padding:14px;margin:12px 0;box-sizing:border-box}
+button{background:#172554;color:white;border:0;border-radius:6px;font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>MAVORA MARKET</h1>
+<h2>Become a Seller</h2>
+<p>Apply to start selling on Mavora Market.</p>
+
+<form id="sellerForm">
+<input id="businessName" placeholder="Business name" required>
+<button type="submit">Submit Seller Application</button>
+</form>
+
+<p id="message"></p>
+<a href="index.html">Back to Marketplace</a>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://qkcghoocvieyztbmllvf.supabase.com";
+const SUPABASE_KEY = "sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+document.getElementById("sellerForm").addEventListener("submit", async function(e) {
+  e.preventDefault();
+
+  const message = document.getElementById("message");
+  const businessName = document.getElementById("businessName").value.trim();
+
+  message.textContent = "Submitting application...";
+
+  const { data: { user }, error: userError } =
+    await supabaseClient.auth.getUser();
+
+  if (userError || !user) {
+    message.textContent = "Please sign in before applying.";
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("seller_applications")
+    .insert({
+      user_id: user.id,
+      business_name: businessName
+    });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = "Application submitted. Please wait for admin approval.";
+});
+</script>
+</body>
+</html>
