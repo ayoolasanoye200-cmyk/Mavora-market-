@@ -121,6 +121,21 @@ const query=document.getElementById('searchInput').value.trim();
 if(!query){alert('Enter a product to search.');return;}
 alert('Product search will work when the marketplace is connected to Supabase.');
 }
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://qkcghoocvieyztbmllvf.supabase.co";
+const SUPABASE_KEY = "sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+console.log("Mavora Market Supabase connection initialized");
 </script>
 </body>
 </html>
+
+
