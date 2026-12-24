@@ -1,46 +1,27 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign In | Mavora Market</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body {
-  font-family: Arial, sans-serif;
-  background: #f4f4f4;
-  padding: 25px;
-}
-.container {
-  max-width: 420px;
-  margin: 40px auto;
-  background: white;
-  padding: 25px;
-  border-radius: 12px;
-}
-h1 { text-align: center; color: #172554; }
-input, button {
-  width: 100%;
-  padding: 14px;
-  margin: 10px 0;
-  box-sizing: border-box;
-  border-radius: 6px;
-}
-input { border: 1px solid #ccc; }
-button {
-  background: #172554;
-  color: white;
-  border: none;
-  font-weight: bold;
-}
-#message { text-align: center; }
-a { color: #172554; }
+body{font-family:Arial;background:#f4f6fa;margin:0;padding:20px}
+.container{max-width:420px;margin:60px auto;background:white;padding:25px;border-radius:14px;box-shadow:0 4px 18px #0001}
+h2{color:#14213d}
+input,button{width:100%;box-sizing:border-box;padding:14px;margin:10px 0;border-radius:7px}
+input{border:1px solid #ccc}
+button{background:#14213d;color:white;border:0;font-weight:bold;cursor:pointer}
+a{color:#14213d}
+#message{font-size:14px}
 </style>
 </head>
 <body>
 <div class="container">
-<h1>MAVORA MARKET</h1>
-<h2>Welcome Back</h2>
+<h2>Mavora Market</h2>
+<h3>Sign In</h3>
 
 <form id="loginForm">
 <input id="email" type="email" placeholder="Email address" required>
@@ -48,45 +29,57 @@ a { color: #172554; }
 <button type="submit">Sign In</button>
 </form>
 
+<p><a href="#" id="forgot">Forgot Password?</a></p>
 <p id="message"></p>
-<p>New here? <a href="signup.html">Create an account</a></p>
-<a href="index.html">Back to Marketplace</a>
+<p>Don't have an account? <a href="signup.html">Create account</a></p>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL = "https://qkcghoocvieyztbmllvf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs";
+const db=supabase.createClient(
+"https://qkcghoocvieyztbmllvf.supabase.co",
+"sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs");
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
+const message=document.getElementById("message");
 
-document.getElementById("loginForm").addEventListener("submit", async function(e) {
-  e.preventDefault();
+document.getElementById("loginForm").addEventListener("submit",async(e)=>{
+ e.preventDefault();
+ message.textContent="Signing in...";
 
-  const email = document.getElementById("email").value.trim();
-  const password = document.getElementById("password").value;
-  const message = document.getElementById("message");
+ const {error}=await db.auth.signInWithPassword({
+  email:document.getElementById("email").value.trim(),
+  password:document.getElementById("password").value
+ });
 
-  message.textContent = "Signing in...";
+ if(error){
+  message.textContent="Login failed: "+error.message;
+  return;
+ }
 
-  const { data, error } = await supabaseClient.auth.signInWithPassword({
-    email,
-    password
-  });
+ window.location.href="index.html";
+});
 
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
+document.getElementById("forgot").addEventListener("click",async(e)=>{
+ e.preventDefault();
 
-  message.textContent = "Signed in successfully!";
+ const email=document.getElementById("email").value.trim();
 
-  setTimeout(() => {
-    window.location.href = "index.html";
-  }, 1000);
+ if(!email){
+  message.textContent="Enter your email address first.";
+  document.getElementById("email").focus();
+  return;
+ }
+
+ message.textContent="Sending password reset email...";
+
+ const {error}=await db.auth.resetPasswordForEmail(email,{
+  redirectTo:"https://mavora-market.vercel.app/reset-password.html"
+ });
+
+ if(error){
+  message.textContent="Error: "+error.message;
+ }else{
+  message.textContent="Password reset link sent. Check your email.";
+ }
 });
 </script>
 </body>
