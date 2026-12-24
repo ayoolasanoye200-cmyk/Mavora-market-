@@ -4,11 +4,14 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Seller Dashboard | Mavora Market</title>
+<title>Mavora Market - Seller Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-body{font-family:Arial,sans-serif;background:#f4f6fa;margin:0;color:#172033}
+*{box-sizing:border-box}
+body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;color:#172033}
 header{background:#14213d;color:white;padding:22px}
+nav{display:flex;gap:18px;flex-wrap:wrap;margin-top:15px}
+nav a{color:white;text-decoration:none;font-weight:bold}
 main{max-width:900px;margin:25px auto;padding:15px}
 .card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
 input,textarea,button{width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px}
@@ -19,18 +22,26 @@ button{background:#14213d;color:white;border:0;font-weight:bold;cursor:pointer}
 </style>
 </head>
 <body>
+
 <header>
 <h2>Mavora Market</h2>
 <p>Seller Marketing Dashboard</p>
+<nav>
+<a href="index.html">Home</a>
+<a href="login.html">Sign In</a>
+<a href="signup.html">Create Account</a>
+<a href="payment.html">Seller Payment</a>
+</nav>
 </header>
 
 <main>
-<p id="message">Checking seller access...</p>
+<p id="message">Checking your account...</p>
 
 <div id="dashboard" class="hidden">
 <div class="card">
-<h2>Welcome to your shop</h2>
+<h2>Welcome to your shop!</h2>
 <p>Manage your products and grow your business on Mavora Market.</p>
+<button id="logout">Sign Out</button>
 </div>
 
 <div class="card">
@@ -52,141 +63,145 @@ button{background:#14213d;color:white;border:0;font-weight:bold;cursor:pointer}
 
 <div class="card">
 <h3>Marketing Centre</h3>
-<p>Promotion and advertising tools will be added here.</p>
-<p>Coming next: discounts, featured listings and marketing analytics.</p>
+<p>Promotions, discounts and advertising tools will be added here.</p>
 </div>
 </div>
 </main>
 
 <script>
-const db = supabase.createClient(
+const db=supabase.createClient(
 "https://qkcghoocvieyztbmllvf.supabase.co",
-"sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs");
+"sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs"
+);
 
 const message=document.getElementById("message");
 const dashboard=document.getElementById("dashboard");
 let currentUser=null;
 
 async function startDashboard(){
- const {data:{user},error:authError}=await db.auth.getUser();
+const {data:{user},error:authError}=await db.auth.getUser();
 
- if(authError || !user){
-  message.textContent="Please sign in to continue.";
-  return;
- }
+if(authError || !user){
+message.innerHTML='You need to sign in first.<br><br><a href="login.html">Sign In</a><br><br><a href="signup.html">Create Account</a>';
+return;
+}
 
- currentUser=user;
+currentUser=user;
 
- const {data:payments,error}=await db
-  .from("seller_membership_payments")
-  .select("id,status")
-  .eq("seller_id",user.id)
-  .eq("status","approved");
+const {data:payments,error}=await db
+.from("seller_membership_payments")
+.select("id")
+.eq("seller_id",user.id)
+.eq("status","approved");
 
- if(error){
-  message.textContent="Could not verify payment: "+error.message;
-  return;
- }
+if(error){
+message.textContent="Payment verification error: "+error.message;
+return;
+}
 
- if(!payments || payments.length===0){
-  message.textContent="Seller access is locked. Your ₦1,000 registration payment must be approved by the administrator.";
-  return;
- }
+if(!payments || payments.length===0){
+message.innerHTML='Your seller payment has not been approved yet.<br><br><a href="payment.html">Go to Seller Payment</a>';
+return;
+}
 
- const {data:profile,error:profileError}=await db
-  .from("profiles")
-  .select("role")
-  .eq("id",user.id)
-  .single();
+const {data:profile,error:profileError}=await db
+.from("profiles")
+.select("role")
+.eq("id",user.id)
+.single();
 
- if(profileError){
-  message.textContent="Could not verify your seller profile: "+profileError.message;
-  return;
- }
+if(profileError){
+message.textContent="Profile verification error: "+profileError.message;
+return;
+}
 
- if(profile && profile.role==="admin"){
-  message.textContent="Please use the admin dashboard for administrator activities.";
-  return;
- }
+if(!profile || profile.role!=="seller"){
+message.textContent="Your seller account has not been activated by the administrator yet.";
+return;
+}
 
- message.textContent="Seller access verified.";
- dashboard.classList.remove("hidden");
- loadProducts();
+message.textContent="Seller access approved!";
+dashboard.classList.remove("hidden");
+loadProducts();
 }
 
 async function loadProducts(){
- const area=document.getElementById("products");
- area.textContent="Loading products...";
+const area=document.getElementById("products");
+area.textContent="Loading products...";
 
- const {data,error}=await db
-  .from("products")
-  .select("*")
-  .eq("seller_id",currentUser.id)
-  .order("created_at",{ascending:false});
+const {data,error}=await db
+.from("products")
+.select("*")
+.eq("seller_id",currentUser.id)
+.order("created_at",{ascending:false});
 
- if(error){
-  area.textContent="Could not load products: "+error.message;
-  return;
- }
+if(error){
+area.textContent="Could not load products: "+error.message;
+return;
+}
 
- if(!data || data.length===0){
-  area.textContent="You haven't added any products yet.";
-  return;
- }
+if(!data || data.length===0){
+area.textContent="You haven't added any products yet.";
+return;
+}
 
- area.innerHTML="";
+area.innerHTML="";
+data.forEach(product=>{
+const item=document.createElement("div");
+item.className="product";
 
- data.forEach(product=>{
-  const item=document.createElement("div");
-  item.className="product";
+const title=document.createElement("strong");
+title.textContent=product.name;
 
-  const title=document.createElement("strong");
-  title.textContent=product.name;
+const price=document.createElement("p");
+price.className="price";
+price.textContent="₦"+Number(product.price).toLocaleString();
 
-  const price=document.createElement("p");
-  price.className="price";
-  price.textContent="₦"+Number(product.price).toLocaleString();
+const stock=document.createElement("p");
+stock.textContent="Stock: "+product.stock;
 
-  const stock=document.createElement("p");
-  stock.textContent="Stock: "+product.stock;
+const description=document.createElement("p");
+description.textContent=product.description || "";
 
-  const description=document.createElement("p");
-  description.textContent=product.description || "";
-
-  item.append(title,price,stock,description);
-  area.appendChild(item);
- });
+item.append(title,price,stock,description);
+area.appendChild(item);
+});
 }
 
 document.getElementById("productForm").addEventListener("submit",async(e)=>{
- e.preventDefault();
+e.preventDefault();
 
- const button=e.target.querySelector("button");
- button.disabled=true;
- button.textContent="Adding product...";
+const button=e.target.querySelector("button");
+button.disabled=true;
+button.textContent="Adding product...";
 
- const product={
-  seller_id:currentUser.id,
-  name:document.getElementById("name").value.trim(),
-  price:Number(document.getElementById("price").value),
-  stock:Number(document.getElementById("stock").value),
-  image_url:document.getElementById("image").value.trim() || null,
-  description:document.getElementById("description").value.trim(),
-  status:"active"
- };
+const product={
+seller_id:currentUser.id,
+name:document.getElementById("name").value.trim(),
+price:Number(document.getElementById("price").value),
+stock:Number(document.getElementById("stock").value),
+image_url:document.getElementById("image").value.trim() || null,
+description:document.getElementById("description").value.trim(),
+status:"active"
+};
 
- const {error}=await db.from("products").insert(product);
+const {error}=await db.from("products").insert(product);
 
- if(error){
-  alert("Product could not be added: "+error.message);
- }else{
-  alert("Product added successfully!");
-  e.target.reset();
-  loadProducts();
- }
+if(error){
+alert("Product could not be added: "+error.message);
+}else{
+alert("Product added successfully!");
+e.target.reset();
+loadProducts();
+}
 
- button.disabled=false;
- button.textContent="Add Product";
+button.disabled=false;
+button.textContent="Add Product";
+});
+
+document.getElementById("logout").addEventListener("click",async()=>{
+await db.auth.signOut();
+window.location.href="login.html";
 });
 
 startDashboard();
