@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin Payments | Mavora Market</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{font-family:Arial;background:#f4f6fa;margin:0;padding:20px}
+.container{max-width:850px;margin:auto}
+h2{color:#14213d}
+.payment{background:white;padding:18px;margin:15px 0;border-radius:12px;box-shadow:0 2px 10px #0001}
+button{padding:11px 16px;border:0;border-radius:6px;margin:5px;cursor:pointer}
+.approve{background:#16834a;color:white}
+.reject{background:#b42318;color:white}
+.view{background:#14213d;color:white}
+#message{font-weight:bold}
+</style>
+</head>
+<body>
+<div class="container">
+<h2>Mavora Market — Admin Payments</h2>
+<p id="message">Checking administrator access...</p>
+<div id="payments"></div>
+</div>
+
+<script>
+const SUPABASE_URL="https://qkcghoocvieyztbmllvf.supabase.co";
+const SUPABASE_KEY="sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs";
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+const message=document.getElementById("message");
+const payments=document.getElementById("payments");
+
+async function loadPayments(){
+  message.textContent="Checking administrator access...";
+  payments.innerHTML="";
+
+  const {data:{user},error:authError}=await db.auth.getUser();
+
+  if(authError || !user){
+    message.textContent="Please sign in first.";
+    return;
+  }
+
+  const {data:profile,error:profileError}=await db
+    .from("profiles")
+    .select("role")
+    .eq("id",user.id)
+    .single();
+
+  if(profileError || profile.role!=="admin"){
+    message.textContent="Access denied. Administrators only.";
+    return;
+  }
+
+  message.textContent="Loading seller payments...";
+
+  const {data,error}=await db
+    .from("seller_membership_payments")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    message.textContent="Error loading payments: "+error.message;
+    return;
+  }
+
+  if(!data.length){
+    message.textContent="No payment submissions yet.";
+    return;
+  }
+
+  message.textContent="Payment submissions: "+data.length;
+
+  data.forEach(payment=>{
+    const card=document.createElement("div");
+    card.className="payment";
+
+    const details=document.createElement("div");
+    details.innerHTML=
+      "<b>Amount:</b> ₦"+payment.amount+
+      "<br><b>Seller ID:</b> "+payment.seller_id+
+      "<br><b>Reference:</b> "+payment.transfer_reference+
+      "<br><b>Status:</b> "+payment.status+
+      "<br><b>Date:</b> "+new Date(payment.created_at).toLocaleString();
+
+    card.appendChild(details);
+
+    if(payment.receipt){
+      const view=document.createElement("button");
+      view.className="view";
+      view.textContent="View receipt";
+      view.onclick=async()=>{
+        const {data,error}=await db.storage
+          .from("payment-receipts")
+          .createSignedUrl(payment.receipt,60);
+
+        if(error){alert(error.message);return;}
+        window.open(data.signedUrl,"_blank");
+      };
+      card.appendChild(view);
+    }
+
+    if(payment.status==="pending"){
+      const approve=document.createElement("button");
+      approve.className="approve";
+      approve.textContent="Approve";
+      approve.onclick=()=>updatePayment(payment.id,"approved");
+
+      const reject=document.createElement("button");
+      reject.className="reject";
+      reject.textContent="Reject";
+      reject.onclick=()=>updatePayment(payment.id,"rejected");
+
+      card.appendChild(approve);
+      card.appendChild(reject);
+    }
+
+    payments.appendChild(card);
+  });
+}
+
+async function updatePayment(id,status){
+  if(!confirm("Are you sure you want to "+status+" this payment?"))return;
+
+  message.textContent="Updating payment...";
+
+  const {error}=await db
+    .from("seller_membership_payments")
+    .update({
+      status:status,
+      verified_at:new Date().toISOString()
+    })
+    .eq("id",id);
+
+  if(error){
+    message.textContent="Update failed: "+error.message;
+    return;
+  }
+
+  message.textContent="Payment "+status+" successfully.";
+  loadPayments();
+}
+
+loadPayments();
+</script>
+</body>
+</html>
