@@ -179,6 +179,18 @@ async function loadMavoraProducts() {
 }
 
 loadMavoraProducts();
+async function updateNavigation() {
+  const { data: { user } } = await supabaseClient.auth.getUser();
+
+  if (user) {
+    document.getElementById("signupLink").style.display = "none";
+    document.getElementById("loginLink").style.display = "none";
+    document.getElementById("sellerLink").style.display = "none";
+    document.getElementById("dashboardLink").style.display = "inline";
+  }
+}
+
+updateNavigation();
 
 </body>
 </html>
