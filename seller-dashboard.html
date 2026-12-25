@@ -4,72 +4,67 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mavora Market - Seller Dashboard</title>
+<title>Mavora Market - My Dashboard</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
-body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;color:#172033}
-header{background:#14213d;color:white;padding:22px}
+body{margin:0;font-family:Arial;background:#f3f5f9;color:#172033}
+header{background:#14213d;color:white;padding:20px}
 nav{display:flex;gap:16px;flex-wrap:wrap}
 nav a{color:white;text-decoration:none;font-weight:bold}
-main{max-width:850px;margin:25px auto;padding:15px}
+main{max-width:950px;margin:20px auto;padding:15px}
 .card{background:white;padding:20px;border-radius:12px;margin-bottom:18px;box-shadow:0 3px 12px #0001}
-input,textarea,button{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px}
-button{background:#14213d;color:white;border:0;font-weight:bold}
-.hidden{display:none}
-a{color:#1455a0}
+button,input,textarea{width:100%;padding:13px;margin:8px 0;border-radius:7px;border:1px solid #ccc}
+button{background:#14213d;color:white;border:0;font-weight:bold;cursor:pointer}
+.hidden{display:none!important}
+.status{padding:12px;background:#eef3fa;border-radius:8px}
 .product{padding:12px 0;border-bottom:1px solid #ddd}
-.price{color:#16834a;font-weight:bold}
 </style>
 </head>
 <body>
 
 <header>
-<h2>Mavora Market</h2>
-<p>Your Seller Account</p>
+<h2>MAVORA MARKET</h2>
+<p>My Seller Dashboard</p>
 <nav>
 <a href="index.html">Home</a>
-<a href="login.html">Sign In</a>
-<a href="signup.html">Create Account</a>
+<a href="seller.html" id="becomeSeller">Become a Seller</a>
+<a href="login.html" id="signIn">Sign In</a>
+<a href="signup.html" id="createAccount">Create Account</a>
 </nav>
 </header>
 
 <main>
 <div class="card">
-<h3>Account Status</h3>
-<p id="message">Checking your account...</p>
+<h3>My Account</h3>
+<p id="message">Checking account...</p>
 <div id="account" class="hidden">
 <p>Signed in as: <strong id="email"></strong></p>
+<p id="accountStatus" class="status"></p>
 <button id="logout">Sign Out</button>
 </div>
 </div>
 
-<div id="unpaid" class="card hidden">
-<h2>Unlock Your Seller Dashboard</h2>
+<div id="basic" class="hidden">
+<div class="card">
+<h2>Welcome to Mavora Market!</h2>
+<p>Your personal dashboard is ready.</p>
+<h3>Unlock Your Full Seller Experience</h3>
 <h1>₦1,000</h1>
-<p>Your account is signed in, but your seller dashboard is locked.</p>
-<p>Pay the ₦1,000 registration fee and submit your payment receipt for admin approval.</p>
+<p>Pay the one-time seller registration fee to unlock the full seller dashboard.</p>
 <a href="payment.html"><button>Pay ₦1,000 Now</button></a>
 </div>
-
-<div id="pending" class="card hidden">
-<h2>Payment Under Review</h2>
-<p>Your payment has been submitted successfully.</p>
-<p>We will unlock your seller dashboard after the administrator approves your payment.</p>
-</div>
-
-<div id="rejected" class="card hidden">
-<h2>Payment Not Approved</h2>
-<p>Your payment was rejected. Please contact the administrator or submit a corrected payment.</p>
-<a href="payment.html">Go to payment page</a>
-</div>
-
-<div id="dashboard" class="hidden">
 <div class="card">
-<h2>Welcome to Your Seller Dashboard!</h2>
-<p>Your ₦1,000 payment has been approved. You can now manage your shop.</p>
+<h3>Membership Status</h3>
+<p id="paymentStatus">Checking payment...</p>
+</div>
 </div>
 
+<div id="premium" class="hidden">
+<div class="card">
+<h2>Full Seller Dashboard</h2>
+<p>Your membership is approved. You can now manage your shop.</p>
+</div>
 <div class="card">
 <h3>Add a Product</h3>
 <form id="productForm">
@@ -81,15 +76,13 @@ a{color:#1455a0}
 <button type="submit">Add Product</button>
 </form>
 </div>
-
 <div class="card">
 <h3>My Products</h3>
 <div id="products">Loading products...</div>
 </div>
-
 <div class="card">
 <h3>Marketing Centre</h3>
-<p>Promotions, discounts and advertising tools will be added here.</p>
+<p>Promotions, discounts and advertising tools will be connected here.</p>
 </div>
 </div>
 </main>
@@ -97,35 +90,35 @@ a{color:#1455a0}
 <script>
 const db=supabase.createClient(
 "https://qkcghoocvieyztbmllvf.supabase.co",
-"sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs");
+"sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs"
+);
 
-const message=document.getElementById("message");
 let currentUser=null;
 
-function hideAll(){
-["unpaid","pending","rejected","dashboard"].forEach(id=>{
-document.getElementById(id).classList.add("hidden");
-});
-}
-
 async function start(){
-try{
+const message=document.getElementById("message");
+
 const {data:{user},error}=await db.auth.getUser();
 
-if(error) throw error;
-
-if(!user){
-message.innerHTML='You are not signed in.<br><br><a href="login.html">Sign In</a><br><br><a href="signup.html">Create Account</a>';
+if(error || !user){
+message.innerHTML='You are not signed in. <a href="login.html">Sign In</a> or <a href="signup.html">Create Account</a>.';
 return;
 }
 
 currentUser=user;
+
+document.getElementById("signIn").classList.add("hidden");
+document.getElementById("createAccount").classList.add("hidden");
+document.getElementById("becomeSeller").classList.add("hidden");
+
 document.getElementById("account").classList.remove("hidden");
 document.getElementById("email").textContent=user.email;
-message.textContent="You are successfully signed in.";
-hideAll();
+document.getElementById("accountStatus").textContent="Successfully signed in";
+message.textContent="Your account is active.";
 
-const {data:payment,error:paymentError}=await db
+document.getElementById("basic").classList.remove("hidden");
+
+const {data:payments,error:paymentError}=await db
 .from("seller_membership_payments")
 .select("status,created_at")
 .eq("seller_id",user.id)
@@ -134,44 +127,37 @@ const {data:payment,error:paymentError}=await db
 .maybeSingle();
 
 if(paymentError){
-message.textContent="Signed in, but payment status could not be checked: "+paymentError.message;
+document.getElementById("paymentStatus").textContent="Payment check error: "+paymentError.message;
 return;
 }
 
-if(!payment){
-document.getElementById("unpaid").classList.remove("hidden");
+if(!payments){
+document.getElementById("paymentStatus").textContent="No payment received yet. Pay ₦1,000 to unlock your full seller experience.";
 return;
 }
 
-if(payment.status==="pending"){
-document.getElementById("pending").classList.remove("hidden");
+if(payments.status==="pending"){
+document.getElementById("paymentStatus").textContent="Payment received. Awaiting administrator approval.";
 return;
 }
 
-if(payment.status==="rejected"){
-document.getElementById("rejected").classList.remove("hidden");
+if(payments.status==="rejected"){
+document.getElementById("paymentStatus").textContent="Payment rejected. Please contact the administrator or submit a new payment.";
 return;
 }
 
-if(payment.status==="approved"){
-document.getElementById("dashboard").classList.remove("hidden");
+if(payments.status==="approved"){
+document.getElementById("paymentStatus").textContent="Payment approved!";
+document.getElementById("basic").classList.add("hidden");
+document.getElementById("premium").classList.remove("hidden");
 loadProducts();
-return;
-}
-
-document.getElementById("unpaid").classList.remove("hidden");
-
-}catch(error){
-message.textContent="Account check failed: "+error.message;
 }
 }
 
 async function loadProducts(){
 const area=document.getElementById("products");
-area.textContent="Loading products...";
 
-const {data,error}=await db
-.from("products")
+const {data,error}=await db.from("products")
 .select("*")
 .eq("seller_id",currentUser.id)
 .order("created_at",{ascending:false});
@@ -182,7 +168,7 @@ return;
 }
 
 if(!data || data.length===0){
-area.textContent="You have not added any products yet.";
+area.textContent="You have not added products yet.";
 return;
 }
 
@@ -190,17 +176,12 @@ area.innerHTML="";
 data.forEach(p=>{
 const item=document.createElement("div");
 item.className="product";
-
 const name=document.createElement("strong");
 name.textContent=p.name;
-
 const price=document.createElement("p");
-price.className="price";
 price.textContent="₦"+Number(p.price).toLocaleString();
-
 const stock=document.createElement("p");
 stock.textContent="Stock: "+p.stock;
-
 item.append(name,price,stock);
 area.appendChild(item);
 });
@@ -223,7 +204,7 @@ status:"active"
 });
 
 if(error){
-alert("Could not add product: "+error.message);
+alert("Product error: "+error.message);
 }else{
 alert("Product added successfully!");
 e.target.reset();
