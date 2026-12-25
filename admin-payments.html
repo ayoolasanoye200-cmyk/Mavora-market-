@@ -28,7 +28,13 @@ button{padding:11px 16px;border:0;border-radius:6px;margin:5px;cursor:pointer}
 <script>
 const SUPABASE_URL="https://qkcghoocvieyztbmllvf.supabase.co";
 const SUPABASE_KEY="sb_publishable_nijpfcZ1rWb1HDbsLaeXCg_r2thP7Fs";
-const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{
+  auth:{
+    persistSession:true,
+    autoRefreshToken:true,
+    detectSessionInUrl:true
+  }
+});
 
 const message=document.getElementById("message");
 const payments=document.getElementById("payments");
